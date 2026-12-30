@@ -3,3 +3,6 @@ root=true
 [*]
 indent_style = space
 indent_size = 4
+
+[*.cs]
+dotnet_style_allow_statement_immediately_after_block_experimental = false:warning
