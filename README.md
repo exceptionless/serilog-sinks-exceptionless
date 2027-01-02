@@ -43,6 +43,10 @@ using var _ = _logger.BeginScope(new Dictionary<string, object> { ["Tags"] = new
 _logger.Log(logLevel, eventId, state, exception, formatter);
 ```
 
+### Exceptions
+
+A log entry with an exception is sent as an error event. Exceptionless reports each exception only once, so if the same exception was already reported, for example by ASP.NET Core's exception handler logging it before your code does, the entry is sent as a log message. The exception's details are in its `Exception` property.
+
 * [Documentation](https://github.com/serilog/serilog/wiki)
 
 ### Flushing Background Queues

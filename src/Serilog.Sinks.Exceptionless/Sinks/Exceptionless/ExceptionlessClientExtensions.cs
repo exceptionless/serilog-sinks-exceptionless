@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Exceptionless;
+using Exceptionless.Extensions;
 using Exceptionless.Logging;
 using Serilog.Core;
 using Serilog.Events;
@@ -14,9 +15,14 @@ namespace Serilog.Sinks.Exceptionless
         {
             string message = log.RenderMessage();
 
-            var builder = log.Exception != null
+            bool hasUnreportedException = HasUnreportedException(log.Exception);
+
+            var builder = hasUnreportedException
                 ? client.CreateException(log.Exception)
                 : client.CreateLog(log.GetSource(), message, log.Level.GetLevel());
+
+            if (log.Exception != null && !hasUnreportedException)
+                builder.SetProperty("Exception", log.Exception.ToString());
 
             builder.Target.Date = log.Timestamp;
             if (log.Level == LogEventLevel.Fatal)
@@ -31,6 +37,20 @@ namespace Serilog.Sinks.Exceptionless
         public static void SubmitFromLogEvent(this ExceptionlessClient client, LogEvent log)
         {
             CreateFromLogEvent(client, log).Submit();
+        }
+
+        /// <summary>
+        /// The client reports each exception once and cancels any later event for it, even if the exception
+        /// was wrapped or was reported by something else, such as another logger or ASP.NET Core middleware.
+        /// Log entries with a reported exception must be sent as log messages or they would be lost.
+        /// </summary>
+        private static bool HasUnreportedException(Exception exception)
+        {
+            // The client reports the inner exceptions of an aggregate individually.
+            if (exception is AggregateException aggregate)
+                return aggregate.Flatten().InnerExceptions.Any(e => !e.IsProcessed());
+
+            return exception != null && !exception.IsProcessed();
         }
 
         internal static string GetSource(this LogEvent log)

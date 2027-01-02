@@ -20,4 +20,7 @@
   <Folder Name="/src/">
     <Project Path="src/Serilog.Sinks.Exceptionless/Serilog.Sinks.Exceptionless.csproj" />
   </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/Serilog.Sinks.Exceptionless.Tests/Serilog.Sinks.Exceptionless.Tests.csproj" />
+  </Folder>
 </Solution>
